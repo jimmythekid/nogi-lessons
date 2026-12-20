@@ -14,6 +14,7 @@ OUT = Path(__file__).parent / "docs"
 INDEX_PAGE = "No-Gi Lesson Plans"
 OVERVIEW_PAGE = "No-Gi Curriculum"
 SITE_TITLE = "No-Gi Judo & BJJ"
+CUSTOM_DOMAIN = "grappling.category-theory.com"
 SHOWN_PROPS = ["date", "dates", "block", "week"]
 
 
@@ -239,6 +240,7 @@ def main():
     (OUT / "style.css").write_text(CSS, encoding="utf-8")
     (OUT / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
+    (OUT / "CNAME").write_text(CUSTOM_DOMAIN + "\n", encoding="utf-8")
     print(f"Built {len(pages)} pages into {OUT}")
 
 
