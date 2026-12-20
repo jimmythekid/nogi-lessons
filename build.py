@@ -11,10 +11,12 @@ from pathlib import Path
 
 GRAPH = Path.home() / "Documents/logseq_graphs/pages"
 OUT = Path(__file__).parent / "docs"
+ASSETS = Path(__file__).parent / "assets"
 INDEX_PAGE = "No-Gi Lesson Plans"
 OVERVIEW_PAGE = "No-Gi Curriculum"
 SITE_TITLE = "No-Gi Judo & BJJ"
 CUSTOM_DOMAIN = "grappling.category-theory.com"
+SCHOOL = "10th Planet Oakland"
 SHOWN_PROPS = ["date", "dates", "block", "week"]
 
 
@@ -159,6 +161,8 @@ class Site:
         title = SITE_TITLE if name == INDEX_PAGE else display(name)
         return TEMPLATE.format(
             title=html.escape(title),
+            school=html.escape(SCHOOL),
+            hero=HERO.format(school=html.escape(SCHOOL)) if name == INDEX_PAGE else "",
             site=html.escape(SITE_TITLE),
             overview=f"{slug(OVERVIEW_PAGE)}.html",
             h1=html.escape(display(name) if name != INDEX_PAGE else SITE_TITLE),
@@ -174,17 +178,22 @@ TEMPLATE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>{title}</title>
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><nav><a class="brand" href="index.html">{site}</a><a href="index.html">Home</a><a href="{overview}">Curriculum</a></nav></header>
+<header><nav><a class="brand" href="index.html"><img class="badge" src="logo.png" alt="{school}" width="36" height="36">{site}</a><a href="index.html">Home</a><a href="{overview}">Curriculum</a></nav></header>
 <main>
-<h1>{h1}</h1>
+{hero}<h1>{h1}</h1>
 {meta}
 {body}
 </main>
 </body>
 </html>
+"""
+
+HERO = """<div class="hero"><img class="badge" src="logo.png" alt="{school}" width="132" height="132"><p class="school">{school}</p></div>
 """
 
 CSS = """/* Palette from the LX450 Monitor app (IZUMI badge): cream, tan, ink, sunset, forest, river */
@@ -199,7 +208,12 @@ border-image:linear-gradient(90deg,var(--sunset),var(--gold) 55%,var(--river)) 1
 nav{max-width:860px;margin:0 auto;padding:12px 16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 nav a{color:var(--on-ink);opacity:.8;text-decoration:none;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 nav a:hover{opacity:1;color:var(--gold)}
-nav .brand{opacity:1;margin-right:auto;font:800 16px/1 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;letter-spacing:.1em;color:var(--gold)}
+nav .brand{display:flex;align-items:center;gap:10px;opacity:1;margin-right:auto;font:800 16px/1 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;letter-spacing:.1em;color:var(--gold)}
+.badge{display:block;background:#f2e3bf;border-radius:50%;padding:2px;box-shadow:0 0 0 2px var(--sunset)}
+nav .badge{width:36px;height:36px}
+.hero{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0 20px}
+.hero .badge{width:132px;height:132px;padding:4px;box-shadow:0 0 0 4px var(--sunset),0 0 0 8px var(--gold)}
+.school{margin:0;font:800 13px/1 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
 h1,h2,h3{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em}
 h1{font-size:26px;font-weight:800;line-height:1.2;margin:8px 0 4px}
@@ -238,6 +252,7 @@ def main():
     for name in pages:
         (OUT / f"{slug(name)}.html").write_text(site.render(name), encoding="utf-8")
     (OUT / "style.css").write_text(CSS, encoding="utf-8")
+    shutil.copy(ASSETS / "logo.png", OUT / "logo.png")
     (OUT / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     (OUT / "CNAME").write_text(CUSTOM_DOMAIN + "\n", encoding="utf-8")

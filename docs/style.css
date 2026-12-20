@@ -10,7 +10,12 @@ border-image:linear-gradient(90deg,var(--sunset),var(--gold) 55%,var(--river)) 1
 nav{max-width:860px;margin:0 auto;padding:12px 16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 nav a{color:var(--on-ink);opacity:.8;text-decoration:none;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 nav a:hover{opacity:1;color:var(--gold)}
-nav .brand{opacity:1;margin-right:auto;font:800 16px/1 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;letter-spacing:.1em;color:var(--gold)}
+nav .brand{display:flex;align-items:center;gap:10px;opacity:1;margin-right:auto;font:800 16px/1 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;letter-spacing:.1em;color:var(--gold)}
+.badge{display:block;background:#f2e3bf;border-radius:50%;padding:2px;box-shadow:0 0 0 2px var(--sunset)}
+nav .badge{width:36px;height:36px}
+.hero{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0 20px}
+.hero .badge{width:132px;height:132px;padding:4px;box-shadow:0 0 0 4px var(--sunset),0 0 0 8px var(--gold)}
+.school{margin:0;font:800 13px/1 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
 h1,h2,h3{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em}
 h1{font-size:26px;font-weight:800;line-height:1.2;margin:8px 0 4px}
