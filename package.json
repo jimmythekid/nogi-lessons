@@ -1,0 +1,27 @@
+{
+  "name": "nogi-lessons",
+  "version": "1.0.0",
+  "description": "Lesson plans and curriculum for Monday/Wednesday AM no-gi judo and no-gi BJJ classes.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jimmythekid/nogi-lessons.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/jimmythekid/nogi-lessons/issues"
+  },
+  "homepage": "https://github.com/jimmythekid/nogi-lessons#readme",
+  "devDependencies": {
+    "staticrypt": "^3.5.4"
+  }
+}

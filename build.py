@@ -5,8 +5,10 @@ Reads every page whose name starts with "No-Gi" from the Logseq graph and
 writes a static, unlisted (noindex) HTML site into docs/ for GitHub Pages.
 """
 import html
+import os
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 GRAPH = Path.home() / "Documents/logseq_graphs/pages"
@@ -18,6 +20,7 @@ OVERVIEW_PAGE = "No-Gi Curriculum"
 SITE_TITLE = "No-Gi Judo & BJJ"
 CUSTOM_DOMAIN = "grappling.category-theory.com"
 SCHOOL = "10th Planet Oakland"
+PASSWORD_FILE = Path.home() / ".config/nogi-lessons/site-password"
 SHOWN_PROPS = ["date", "dates", "block", "week"]
 LEGLOCK_PAGE = "No-Gi Reference/Leg Lock Positions"
 SLUG_OVERRIDES = {LEGLOCK_PAGE: "leg-lock-positions"}
@@ -290,7 +293,29 @@ def main():
     (OUT / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     (OUT / "CNAME").write_text(CUSTOM_DOMAIN + "\n", encoding="utf-8")
-    print(f"Built {len(pages)} pages into {OUT}")
+    encrypt(sorted(OUT.glob("*.html")))
+    print(f"Built and encrypted {len(pages)} pages into {OUT}")
+
+
+def encrypt(files):
+    """Password-protect every page with StatiCrypt. Fails closed: no password, no site."""
+    if not PASSWORD_FILE.exists():
+        shutil.rmtree(OUT)
+        raise SystemExit(f"Missing {PASSWORD_FILE}; refusing to build an unprotected site.")
+    env = dict(os.environ, STATICRYPT_PASSWORD=PASSWORD_FILE.read_text().strip())
+    subprocess.run(
+        ["npx", "staticrypt", *map(str, files), "-d", str(OUT), "--short", "--remember", "30",
+         "--config", ".staticrypt.json",
+         "--template-title", SITE_TITLE,
+         "--template-instructions", f"Members only: {SCHOOL} no-gi judo & BJJ. Ask your coach for the password.",
+         "--template-button", "Enter",
+         "--template-placeholder", "Password",
+         "--template-remember", "Remember me for 30 days",
+         "--template-error", "Wrong password",
+         "--template-color-primary", "#e88238",
+         "--template-color-secondary", "#1f2e33"],
+        cwd=Path(__file__).parent, env=env, check=True, stdout=subprocess.DEVNULL,
+    )
 
 
 if __name__ == "__main__":
