@@ -9,6 +9,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 GRAPH = Path.home() / "Documents/logseq_graphs/pages"
@@ -21,6 +22,7 @@ SITE_TITLE = "No-Gi Judo & BJJ"
 CUSTOM_DOMAIN = "grappling.category-theory.com"
 SCHOOL = "10th Planet Oakland"
 PASSWORD_FILE = Path.home() / ".config/nogi-lessons/site-password"
+VERSION = str(int(time.time()))  # appended to internal links so browsers never reuse stale pages
 SHOWN_PROPS = ["date", "dates", "block", "week"]
 LEGLOCK_PAGE = "No-Gi Reference/Leg Lock Positions"
 SLUG_OVERRIDES = {LEGLOCK_PAGE: "leg-lock-positions"}
@@ -77,7 +79,7 @@ class Site:
 
     def link(self, name):
         if name in self.pages:
-            return f'<a href="{slug(name)}.html">{html.escape(display(name))}</a>'
+            return f'<a href="{slug(name)}.html?v={VERSION}">{html.escape(display(name))}</a>'
         return html.escape(display(name))
 
     def inline(self, text):
@@ -187,11 +189,13 @@ class Site:
         title = SITE_TITLE if name == INDEX_PAGE else display(name)
         return TEMPLATE.format(
             title=html.escape(title),
+            version=VERSION,
             school=html.escape(SCHOOL),
             hero=HERO.format(school=html.escape(SCHOOL)) if name == INDEX_PAGE else "",
             site=html.escape(SITE_TITLE),
-            overview=f"{slug(OVERVIEW_PAGE)}.html",
-            leglocks=f"{slug(LEGLOCK_PAGE)}.html",
+            overview=f"{slug(OVERVIEW_PAGE)}.html?v={VERSION}",
+            leglocks=f"{slug(LEGLOCK_PAGE)}.html?v={VERSION}",
+            home=f"index.html?v={VERSION}",
             h1=html.escape(display(name) if name != INDEX_PAGE else SITE_TITLE),
             meta=self.meta(props),
             body=self.blocks(root["children"]),
@@ -207,10 +211,10 @@ TEMPLATE = """<!doctype html>
 <title>{title}</title>
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v={version}">
 </head>
 <body>
-<header><nav><a class="brand" href="index.html"><span class="logo" role="img" aria-label="{school}"></span>{site}</a><a href="index.html">Home</a><a href="{overview}">Curriculum</a><a href="{leglocks}">Leg Locks</a></nav></header>
+<header><nav><a class="brand" href="{home}"><span class="logo" role="img" aria-label="{school}"></span>{site}</a><a href="{home}">Home</a><a href="{overview}">Curriculum</a><a href="{leglocks}">Leg Locks</a></nav></header>
 <main>
 {hero}<h1>{h1}</h1>
 {meta}
