@@ -9,3 +9,7 @@ To publish after editing in Logseq:
 ```sh
 ./publish.sh
 ```
+
+## Password protection
+
+Every page is encrypted with StatiCrypt during the build. The password lives outside the repo, in `~/.config/nogi-lessons/site-password`. If that file is missing, the build stops rather than publishing an unprotected site. To change the password, edit that file and run `./publish.sh`. Visitors who chose "remember me" will need to enter the new one. Images and the PDF in `docs/assets/` are not encrypted.
