@@ -39,3 +39,9 @@ th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertic
 th{background:var(--ink);color:var(--on-ink);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 tr:last-child td{border-bottom:0}
 td:first-child{font-weight:800;color:var(--link)}
+@media (max-width:560px){nav{gap:12px;padding:10px 12px}nav a{font-size:12px;letter-spacing:.05em}nav .brand{font-size:13px;gap:8px}nav .logo{width:34px;height:34px}.hero .logo{width:150px;height:150px}h1{font-size:22px}h2{font-size:16px}}
+figure{margin:6px 0 10px}
+figure img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.download{margin:14px 0 6px}
+.download a{display:inline-block;background:var(--sunset);color:#1f2e33;font-weight:800;text-decoration:none;letter-spacing:.04em;padding:10px 16px;border-radius:8px;box-shadow:0 2px 0 var(--ink)}
+.download a:hover{background:var(--gold)}

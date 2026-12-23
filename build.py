@@ -10,6 +10,7 @@ import shutil
 from pathlib import Path
 
 GRAPH = Path.home() / "Documents/logseq_graphs/pages"
+GRAPH_ASSETS = GRAPH.parent / "assets"
 OUT = Path(__file__).parent / "docs"
 ASSETS = Path(__file__).parent / "assets"
 INDEX_PAGE = "No-Gi Lesson Plans"
@@ -18,6 +19,8 @@ SITE_TITLE = "No-Gi Judo & BJJ"
 CUSTOM_DOMAIN = "grappling.category-theory.com"
 SCHOOL = "10th Planet Oakland"
 SHOWN_PROPS = ["date", "dates", "block", "week"]
+LEGLOCK_PAGE = "No-Gi Reference/Leg Lock Positions"
+SLUG_OVERRIDES = {LEGLOCK_PAGE: "leg-lock-positions"}
 
 
 def page_name(path):
@@ -27,6 +30,8 @@ def page_name(path):
 def slug(name):
     if name == INDEX_PAGE:
         return "index"
+    if name in SLUG_OVERRIDES:
+        return SLUG_OVERRIDES[name]
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
@@ -65,6 +70,7 @@ def parse(text):
 class Site:
     def __init__(self, pages):
         self.pages = pages  # name -> (props, root)
+        self.assets = set()  # graph asset paths referenced by pages
 
     def link(self, name):
         if name in self.pages:
@@ -76,19 +82,28 @@ class Site:
 
     def _inline(self, s):
         pattern = re.compile(
-            r"\[\[([^\]]+)\]\]"                        # [[Page]]
+            r"!\[([^\]]*)\]\(\.\./assets/([^)]+)\)"   # ![alt](../assets/x.jpg)
+            r"|\[([^\]]+)\]\(\.\./assets/([^)]+)\)"   # [text](../assets/x.pdf)
+            r"|\[\[([^\]]+)\]\]"                       # [[Page]]
             r"|\[([^\]]+)\]\((https?://[^)\s]+)\)"     # [title](url)
             r"|\{\{video (https?://[^}\s]+)\}\}"       # {{video url}}
             r"|(https?://[^\s<]+)"                     # bare url
             r"|\*\*(.+?)\*\*"                          # **bold**
+            r"|(?<![*\w])\*([^*\n]+)\*(?!\*)"           # *italic*
         )
 
         def sub(m):
-            if m.group(1):
-                return self.link(html.unescape(m.group(1)))
             if m.group(2):
-                return f'<a href="{m.group(3)}" target="_blank" rel="noopener">{m.group(2)}</a>'
-            url = m.group(4) or m.group(5)
+                self.assets.add(html.unescape(m.group(2)))
+                return f'<img src="assets/{m.group(2)}" alt="{m.group(1)}" loading="lazy">'
+            if m.group(4):
+                self.assets.add(html.unescape(m.group(4)))
+                return f'<a href="assets/{m.group(4)}" download>{m.group(3)}</a>'
+            if m.group(5):
+                return self.link(html.unescape(m.group(5)))
+            if m.group(6):
+                return f'<a href="{m.group(7)}" target="_blank" rel="noopener">{m.group(6)}</a>'
+            url = m.group(8) or m.group(9)
             if url:
                 trail = ""
                 while url[-1] in ".,;:)":
@@ -98,7 +113,9 @@ class Site:
                 if "youtu" in url:
                     label = "▶ " + label
                 return f'<a href="{url}" target="_blank" rel="noopener">{label}</a>{trail}'
-            return f"<strong>{self._inline(m.group(6))}</strong>"
+            if m.group(10):
+                return f"<strong>{self._inline(m.group(10))}</strong>"
+            return f"<em>{m.group(11)}</em>"
 
         return pattern.sub(sub, s)
 
@@ -147,6 +164,12 @@ class Site:
                     props, root = self.pages[name]
                     out.append(f'<section class="embed"><p class="embed-title">{self.link(name)}</p>'
                                f"{self.meta(props)}{self.blocks(root['children'])}</section>")
+            elif re.fullmatch(r"!\[[^\]]*\]\([^)]+\)", text):
+                flush()
+                out.append(f'<figure>{self.inline(text)}</figure>')
+            elif re.fullmatch(r"\[[^\]]+\]\(\.\./assets/[^)]+\.pdf\)", text):
+                flush()
+                out.append(f'<p class="download">{self.inline(text)}</p>')
             elif text.startswith("|"):
                 flush()
                 out.append(self.table(text))
@@ -165,6 +188,7 @@ class Site:
             hero=HERO.format(school=html.escape(SCHOOL)) if name == INDEX_PAGE else "",
             site=html.escape(SITE_TITLE),
             overview=f"{slug(OVERVIEW_PAGE)}.html",
+            leglocks=f"{slug(LEGLOCK_PAGE)}.html",
             h1=html.escape(display(name) if name != INDEX_PAGE else SITE_TITLE),
             meta=self.meta(props),
             body=self.blocks(root["children"]),
@@ -183,7 +207,7 @@ TEMPLATE = """<!doctype html>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><nav><a class="brand" href="index.html"><span class="logo" role="img" aria-label="{school}"></span>{site}</a><a href="index.html">Home</a><a href="{overview}">Curriculum</a></nav></header>
+<header><nav><a class="brand" href="index.html"><span class="logo" role="img" aria-label="{school}"></span>{site}</a><a href="index.html">Home</a><a href="{overview}">Curriculum</a><a href="{leglocks}">Leg Locks</a></nav></header>
 <main>
 {hero}<h1>{h1}</h1>
 {meta}
@@ -237,6 +261,12 @@ th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertic
 th{background:var(--ink);color:var(--on-ink);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 tr:last-child td{border-bottom:0}
 td:first-child{font-weight:800;color:var(--link)}
+@media (max-width:560px){nav{gap:12px;padding:10px 12px}nav a{font-size:12px;letter-spacing:.05em}nav .brand{font-size:13px;gap:8px}nav .logo{width:34px;height:34px}.hero .logo{width:150px;height:150px}h1{font-size:22px}h2{font-size:16px}}
+figure{margin:6px 0 10px}
+figure img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.download{margin:14px 0 6px}
+.download a{display:inline-block;background:var(--sunset);color:#1f2e33;font-weight:800;text-decoration:none;letter-spacing:.04em;padding:10px 16px;border-radius:8px;box-shadow:0 2px 0 var(--ink)}
+.download a:hover{background:var(--gold)}
 """
 
 
@@ -253,6 +283,10 @@ def main():
     (OUT / "style.css").write_text(CSS, encoding="utf-8")
     for asset in ("logo.svg", "icon.png"):
         shutil.copy(ASSETS / asset, OUT / asset)
+    for rel in sorted(site.assets):
+        dest = OUT / "assets" / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(GRAPH_ASSETS / rel, dest)
     (OUT / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     (OUT / "CNAME").write_text(CUSTOM_DOMAIN + "\n", encoding="utf-8")
